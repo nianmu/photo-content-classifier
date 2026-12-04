@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 540" width="1180" height="540" font-family="-apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#B4B2A9"/>
+    </marker>
+  </defs>
+
+  <rect width="1180" height="540" fill="#faf9f7"/>
+
+  <!-- 标题 -->
+  <text x="40" y="46" font-size="19" font-weight="500" fill="#2c2c2a">处理流程</text>
+  <text x="40" y="70" font-size="13" fill="#888780">600 张 4K 图 · 纯 CPU 约 3 分钟</text>
+
+  <!-- 输入 -->
+  <rect x="40" y="100" width="150" height="86" rx="10" fill="#fff" stroke="#e5e2db"/>
+  <text x="115" y="132" font-size="13" fill="#5f5e5a" text-anchor="middle">输入</text>
+  <text x="115" y="156" font-size="15" font-weight="500" fill="#2c2c2a" text-anchor="middle">608 张原图</text>
+  <text x="115" y="174" font-size="11" fill="#888780" text-anchor="middle">14 GB · 4K JPG</text>
+
+  <line x1="196" y1="143" x2="236" y2="143" stroke="#B4B2A9" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 1 -->
+  <rect x="242" y="100" width="192" height="86" rx="10" fill="#F4F9FE" stroke="#D8E6F5"/>
+  <circle cx="266" cy="124" r="11" fill="#185fa5"/>
+  <text x="266" y="128" font-size="12" fill="#fff" text-anchor="middle">1</text>
+  <text x="286" y="129" font-size="13" font-weight="500" fill="#185fa5">缩略图缓存</text>
+  <text x="262" y="152" font-size="11" fill="#5f5e5a">4K 压到 768px</text>
+  <text x="262" y="170" font-size="11" fill="#888780">顺带算清晰度/亮度</text>
+
+  <line x1="440" y1="143" x2="480" y2="143" stroke="#B4B2A9" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 2 -->
+  <rect x="486" y="100" width="192" height="86" rx="10" fill="#F4F9FE" stroke="#D8E6F5"/>
+  <circle cx="510" cy="124" r="11" fill="#185fa5"/>
+  <text x="510" y="128" font-size="12" fill="#fff" text-anchor="middle">2</text>
+  <text x="530" y="129" font-size="13" font-weight="500" fill="#185fa5">拍摄类型</text>
+  <text x="506" y="152" font-size="11" fill="#5f5e5a">CLIP 零样本</text>
+  <text x="506" y="170" font-size="11" fill="#888780">自拍/全身/合影/背影</text>
+
+  <line x1="684" y1="143" x2="724" y2="143" stroke="#B4B2A9" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 3 -->
+  <rect x="730" y="100" width="192" height="86" rx="10" fill="#FAEEDA" stroke="#EF9F27"/>
+  <circle cx="754" cy="124" r="11" fill="#854F0B"/>
+  <text x="754" y="128" font-size="12" fill="#fff" text-anchor="middle">3</text>
+  <text x="774" y="129" font-size="13" font-weight="500" fill="#854F0B">背景场景</text>
+  <text x="750" y="152" font-size="11" fill="#5f5e5a">排除人像标签后重新归一化</text>
+  <text x="750" y="170" font-size="11" fill="#854F0B">关键：否则背景判断全是噪声</text>
+
+  <line x1="928" y1="143" x2="968" y2="143" stroke="#B4B2A9" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 4 -->
+  <rect x="974" y="100" width="166" height="86" rx="10" fill="#F4F9FE" stroke="#D8E6F5"/>
+  <circle cx="998" cy="124" r="11" fill="#185fa5"/>
+  <text x="998" y="128" font-size="12" fill="#fff" text-anchor="middle">4</text>
+  <text x="1018" y="129" font-size="13" font-weight="500" fill="#185fa5">人脸聚类</text>
+  <text x="994" y="152" font-size="11" fill="#5f5e5a">MTCNN + FaceNet</text>
+  <text x="994" y="170" font-size="11" fill="#888780">同一人归一堆 A/B/C</text>
+
+  <!-- 汇聚线 -->
+  <path d="M 1057 192 L 1057 226 L 115 226 L 115 254" stroke="#B4B2A9" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- 输出 -->
+  <rect x="40" y="260" width="1100" height="118" rx="10" fill="#fff" stroke="#e5e2db"/>
+  <text x="66" y="288" font-size="13" font-weight="500" fill="#2c2c2a">输出</text>
+
+  <!-- 输出三块 -->
+  <rect x="66" y="302" width="330" height="58" rx="8" fill="#FAF9F7" stroke="#E5E2DB"/>
+  <text x="82" y="324" font-size="12" font-weight="500" fill="#185fa5">分类图片/</text>
+  <text x="82" y="344" font-size="11" fill="#888780">人像/A|B|C|多人|未识别  ·  场景/瀑布|山景|洞穴…</text>
+
+  <rect x="412" y="302" width="330" height="58" rx="8" fill="#FAF9F7" stroke="#E5E2DB"/>
+  <text x="428" y="324" font-size="12" font-weight="500" fill="#185fa5">分类清单.csv</text>
+  <text x="428" y="344" font-size="11" fill="#888780">每张图的完整判据，含复核状态列</text>
+
+  <rect x="758" y="302" width="360" height="58" rx="8" fill="#FAF9F7" stroke="#E5E2DB"/>
+  <text x="774" y="324" font-size="12" font-weight="500" fill="#185fa5">分类报告.html + 人物索引.html</text>
+  <text x="774" y="344" font-size="11" fill="#888780">本地画廊，待复核置顶、背景待定标黄</text>
+
+  <!-- 底部说明 -->
+  <text x="40" y="414" font-size="12" font-weight="500" fill="#2c2c2a">三条原则</text>
+  <text x="40" y="438" font-size="12" fill="#5f5e5a">1. 原图不动 —— 分类目录用硬链接，同盘不占空间</text>
+  <text x="40" y="460" font-size="12" fill="#5f5e5a">2. 分数不够不硬猜 —— 场景分低于 0.35 时命名写「人像」而不是不可靠的场景</text>
+  <text x="40" y="482" font-size="12" fill="#5f5e5a">3. 复核分两级 —— 区分「真的判不准」和「人像背景不确定」</text>
+
+  <text x="40" y="516" font-size="11" fill="#B4B2A9">photo-content-classifier</text>
+</svg>

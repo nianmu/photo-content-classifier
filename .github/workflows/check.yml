@@ -1,0 +1,49 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    name: ${{ matrix.os }} / py${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.9", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      # 冒烟测试刻意不装 torch/opencv：那要几百 MB，而这里要验证的
+      # 是路径处理、编码、跨盘链接、标签加载这些跟模型无关的逻辑。
+      - name: 冒烟测试
+        run: python tests/smoke_test.py
+
+      - name: 检查文件编码统一为 UTF-8
+        shell: python
+        run: |
+          import pathlib, sys
+          bad = []
+          for p in pathlib.Path(".").rglob("*"):
+              if p.is_file() and p.suffix in {".py", ".md", ".yml", ".json", ".svg", ".txt"}:
+                  if ".git" in p.parts:
+                      continue
+                  try:
+                      p.read_text(encoding="utf-8")
+                  except UnicodeDecodeError:
+                      bad.append(str(p))
+          if bad:
+              print("非 UTF-8 文件：", bad)
+              sys.exit(1)
+          print("全部 UTF-8")

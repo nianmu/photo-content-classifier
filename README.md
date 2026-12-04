@@ -6,6 +6,8 @@
 
 这是一个 WorkBuddy / Claude Skill，也可以当独立 Python 脚本用。
 
+![分类报告](docs/images/report.png)
+
 ---
 
 ## 它解决什么问题
@@ -63,6 +65,8 @@ python scripts/run_all.py --src "D:/照片/旅行2026" --out "D:/照片/分类�
 会自动触发。
 
 ## 四步流程
+
+![处理流程](docs/images/pipeline.svg)
 
 | 步骤 | 做什么 | 为什么这么做 |
 |---|---|---|
