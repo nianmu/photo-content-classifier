@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python: ["3.9", "3.12"]
+        python: ["3.10", "3.12"]
     env:
       # Windows runner 是英文系统，默认控制台编码 cp1252，打印中文会崩。
       PYTHONIOENCODING: utf-8

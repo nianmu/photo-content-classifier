@@ -36,8 +36,8 @@ def line(tag, msg):
 def check_system():
     line(OK, f"系统 {platform.system()} {platform.release()} / {platform.machine()}")
     line(OK, f"Python {platform.python_version()} ({sys.executable})")
-    if sys.version_info < (3, 9):
-        line(FAIL, "Python 版本过低，需要 3.9+")
+    if sys.version_info < (3, 10):
+        line(FAIL, "Python 版本过低，需要 3.10+")
         return False
     return True
 
