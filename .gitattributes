@@ -1,0 +1,13 @@
+# 统一换行符，避免 Windows 提交的文件在 macOS/Linux 上出现 CRLF 问题
+* text=auto eol=lf
+
+*.py   text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.txt  text eol=lf
+
+# 图片等二进制文件不做转换
+*.jpg  binary
+*.jpeg binary
+*.png  binary
+*.zip  binary
