@@ -15,6 +15,15 @@ import shutil
 import sys
 import tempfile
 
+# Windows 英文系统的控制台编码是 cp1252，打印中文会抛 UnicodeEncodeError。
+# 这里必须在任何 print 之前处理，不能依赖 config.py 里的同名逻辑
+# （那个要等 import 之后才生效）。
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "scripts")
 sys.path.insert(0, SCRIPTS)
