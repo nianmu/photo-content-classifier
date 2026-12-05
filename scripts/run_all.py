@@ -55,6 +55,7 @@ def main():
 
     print(f"\n全部完成，总用时 {time.time()-t_all:.0f}s")
     print(f"打开这个文件看结果：{os.path.join(out, '分类报告.html')}")
+    print(f"要挑片/删废片，再跑：python {os.path.join(HERE, 'cull.py')} --out \"{out}\"")
 
 
 if __name__ == "__main__":

@@ -45,6 +45,21 @@ def add_common_args(parser):
     parser.add_argument("--out", help="输出目录（默认 <源目录>_分类结果）")
 
 
+def resolve_out(out=None):
+    """只解析输出目录。
+
+    选片（cull.py）这类后续步骤只关心「分类结果在哪」，
+    不需要源目录，不能走 resolve_paths（那个强制要 src）。
+    """
+    out = out or os.environ.get("PHOTO_OUT")
+    if not out:
+        sys.exit("缺少输出目录：请传 --out 或设置环境变量 PHOTO_OUT")
+    out = os.path.abspath(out)
+    if not os.path.isdir(out):
+        sys.exit(f"输出目录不存在：{out}")
+    return out
+
+
 # ---------- 阈值 ----------
 # 经验值，可按拍摄风格调整。
 

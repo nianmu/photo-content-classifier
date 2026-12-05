@@ -34,6 +34,14 @@ python scripts/run_all.py --src "D:/照片/旅行2026" --out "D:/照片/分类�
 
 跑完打开 `<out>/分类报告.html` 核对。600 张 4K 图在纯 CPU 上约 3 分钟（不含首次下载模型）。
 
+要挑片、删废片、把选中的另存出去，再起一个本地服务：
+
+```bash
+python scripts/cull.py --out "D:/照片/分类结果"
+```
+
+浏览器里勾选，点按钮就真的移动/复制文件。详见下面「Step 5 选片」。
+
 分步执行（便于调试或只重跑某一步）：
 
 ```bash
@@ -43,6 +51,7 @@ python scripts/step2_clip.py   --src <src> --out <out>  # 拍摄类型打标
 python scripts/step2b_scene.py --src <src> --out <out>  # 背景场景打标
 python scripts/step3_faces.py  --src <src> --out <out>  # 人脸检测 + 聚类
 python scripts/step4_build.py  --src <src> --out <out>  # 建目录 + 报告
+python scripts/cull.py         --out <out>              # 选片（交互，可选）
 ```
 
 所有中间结果（`step*.json`）都会复用。改了标签只需重跑 step2 → step2b → step4，不用重跑人脸。
@@ -56,6 +65,8 @@ Windows / macOS / Linux 都能跑，代码里没有写死平台的路径逻辑�
 | 硬链接 | Windows NTFS、macOS APFS 支持；exFAT/FAT32 不支持；跨磁盘一律失败 | `step4` 自动降级为复制，并提示占用了额外空间 |
 | 控制台编码 | Windows 默认 GBK，中文可能乱码 | `config.py` 在 win32 下把 stdout 重设为 UTF-8 |
 | 计算设备 | Apple Silicon 有 MPS，N 卡有 CUDA | 默认 CPU（保证任何机器能跑）；设 `PHOTO_DEVICE=mps` 或 `cuda` 可加速 CLIP |
+| 选文件夹对话框 | 三家 API 完全不同 | `cull.py` 按 `sys.platform` 分支：Windows 用 PowerShell、macOS 用 `osascript`、Linux 用 `zenity`/`kdialog`；都失败则前端退化为手输路径 |
+| 打开浏览器 | — | 统一 `webbrowser.open`，`--no-browser` 可关闭 |
 
 **硬链接这条最容易踩**：把源照片放在外接硬盘、输出放在本地磁盘，`os.link` 会直接报 `Invalid cross-device link`。脚本会自动改为复制，但会多占一份完整空间。想避免就把输出目录放在源照片所在的同一个盘。
 
@@ -104,6 +115,40 @@ MTCNN 找脸 → 取面积最大的那张作为主体 → InceptionResnetV1（VG
 - `待复核`：拍摄类型分 < 0.25，连「是不是人像」都没判准
 - `背景待定`：人像判断没问题，只是背景地点不确定，不影响人物分组
 
+### Step 5 选片（交互，可选）
+
+分类是「把照片摊开」，选片是「从摊开的结果里挑」。这一步要真的移动/复制文件，
+而 HTML 没有删改磁盘的权限，所以起一个只监听 `127.0.0.1` 的本地服务：
+
+```bash
+python scripts/cull.py --out <out>
+```
+
+浏览器会自动打开（`--no-browser` 可关闭，`--port` 换端口）。界面里能做：
+
+| 操作 | 说明 |
+|---|---|
+| 勾选 | 点卡片选中；按住 `Shift` 点另一张可连选一段；切换分组**不会**清空已选 |
+| 大图预览 | 双击卡片或点右上角 ⤢；`←` `→` 翻页、`空格` 选中、`D` 删除、`Esc` 关闭 |
+| 移入已删除 | 移到 `<out>/_已删除/`，**保留原分组结构**，文件仍在磁盘上 |
+| 复制到文件夹 | 弹窗里调系统文件夹选择框；可选是否保留 `人像/A`、`场景/瀑布` 的层级 |
+| 撤销 | 最近 8 步随时回退；删除、恢复、另存都可撤销 |
+| 恢复 | 侧栏「已删除（可恢复）」里勾选后点「恢复选中」 |
+
+三条设计取舍，改动时别破坏：
+
+1. **不做真删除。** 一律移进 `_已删除/`，台账分成 `分类清单.csv`（现存）和
+   `_已删除/已删除清单.csv`（已删）两份。不调系统回收站——Windows 和 macOS 的
+   回收站 API 差异太大且不可靠，自建反而稳。
+2. **报告跟着变。** 删/恢复/撤销后会自动重建 `分类报告.html`，避免「工具里 680 张、
+   报告里还是 681 张」。版式由 `report.py` 统一提供，与 step4 共用。
+3. **实况图能播。** 如果照片是 Motion Photo（JPEG 尾部挂 MP4，XMP 里 `MicroVideoOffset`
+   记着视频长度），大图页会出现「▶ 动图」，直接切出内嵌视频流式播放，带声音。
+   这是 Google 的通用格式，安卓相册、Google Photos、群晖都认。浏览器不支持 HEVC 时，
+   会调 ffmpeg 转一份 1080p H.264 缓存到 `_动图缓存/`；没装 ffmpeg 就只显示静态帧，不报错。
+
+**典型工作流**：翻一遍 → 勾出要留的 → 复制到文件夹 → 点「反选」→ 剩下的移入已删除。
+
 ## 输出结构
 
 ```
@@ -115,8 +160,13 @@ MTCNN 找脸 → 取面积最大的那张作为主体 → InceptionResnetV1（VG
 ├── 分类报告.html      本地画廊，待复核置顶、背景待定标黄
 ├── 人物索引.html      每个字母一张代表脸，用来确认 A/B/C 是谁
 ├── 人物样张/          对应的人脸样张
-└── thumbs/           缩略图缓存
+├── thumbs/           缩略图缓存
+└── _已删除/           选片删掉的照片（保留分组结构，可恢复）
+    ├── 已删除清单.csv
+    └── _ops.json     撤销栈
 ```
+
+`_动图缓存/` 只在播过实况图且浏览器不支持 HEVC 时才出现，可以随时删。
 
 ## 定制标签
 

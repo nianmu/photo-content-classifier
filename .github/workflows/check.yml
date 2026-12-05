@@ -34,6 +34,14 @@ jobs:
       - name: 冒烟测试
         run: python tests/smoke_test.py
 
+      # 选片测试需要造测试图片，只额外装 Pillow（几 MB）。
+      # 这个测试会真的起 HTTP 服务，正好验证三平台的路径与端口逻辑。
+      - name: 安装 Pillow（选片测试用）
+        run: python -m pip install --upgrade pillow
+
+      - name: 选片端到端测试
+        run: python tests/test_cull.py
+
       - name: 检查文件编码统一为 UTF-8
         shell: python
         run: |
