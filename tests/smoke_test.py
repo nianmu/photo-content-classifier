@@ -119,12 +119,47 @@ def test_step4_helpers():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_report_module():
+    print("[4] report 模块（step4 与选片共用）")
+    import config as C
+    import report as R
+
+    rows = [
+        {"newname": "A_瀑布_001.jpg", "folder": "分类图片/人像/A", "person": "A",
+         "shot_type": "人像_全身", "shot_conf": 0.9, "scene": "瀑布", "conf": 0.8,
+         "need_review": False, "bg_uncertain": False, "src_href": "../a.jpg",
+         "m": {"thumb": "t1.jpg"}, "f": {"n_face": 1}},
+        {"newname": "B_山景_001.jpg", "folder": "分类图片/人像/B", "person": "B",
+         "shot_type": "山景峡谷", "shot_conf": 0.2, "scene": "山景峡谷", "conf": 0.2,
+         "need_review": True, "bg_uncertain": False, "src_href": "../b.jpg",
+         "m": {"thumb": "t2.jpg"}, "f": {"n_face": 0}},
+    ]
+    h = R.build_html(rows)
+    check("含分组标题", "分类图片/人像/A" in h)
+    check("含待复核区块", "待复核" in h)
+    check("含缩略图引用", "thumbs/t1.jpg" in h)
+    # 待复核那张会在「待复核」区块和它自己的分组里各出现一次
+    check("卡片数 = 分组 2 + 待复核重复 1", h.count('class="card') == 3,
+          str(h.count('class="card')))
+    check("缺字段不抛异常", "<div class=\"card\"" in R.build_html([{"folder": "x"}]))
+
+    tmp = tempfile.mkdtemp(prefix="smoke_")
+    try:
+        st = R.write_report(rows, tmp)
+        check("write_report 返回统计", st["total"] == 2 and st["review"] == 1, str(st))
+        check("报告文件已写出", os.path.isfile(os.path.join(tmp, "分类报告.html")))
+        check("resolve_out 接受已存在目录", os.path.isabs(C.resolve_out(tmp)))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
     print(f"平台 {sys.platform} / Python {sys.version.split()[0]}")
     print("=" * 50)
     test_compile()
     test_config()
     test_step4_helpers()
+    test_report_module()
     print("=" * 50)
     if FAILS:
         print(f"失败 {len(FAILS)} 项：{', '.join(FAILS)}")
