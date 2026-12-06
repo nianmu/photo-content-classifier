@@ -170,7 +170,7 @@ section.wrap{flex:1;overflow-y:auto;padding:16px 20px 80px}
     <video id="lbVid" controls loop playsinline></video>
     <div class="nav r" id="lbNext">›</div>
   </div>
-  <div class="lb-hint">← → 翻页 · 空格 选中/取消 · M 动图/静止 · D 移入已删除 · Esc 关闭</div>
+  <div class="lb-hint">← → 翻页 · 空格 选中/取消 · M 动图/静止 · D 删除并看下一张 · Esc 关闭</div>
 </div>
 
 <div class="mask" id="mask"><div class="dlg" id="dlg"></div></div>
@@ -341,7 +341,8 @@ $('#bRes').onclick  = () => doRestore([...sel]);
 $('#bUndo').onclick = async () => {
   const r = await api('/api/undo', {});
   toast(r.msg, !r.ok);
-  if (r.state){ S = r.state; sel.clear(); closeLB(); renderSide(); render(); }
+  // 撤销会批量改变顺序，灯箱停在原下标上会指向另一张，直接退回列表更清楚
+  if (r.state){ S = r.state; sel.clear(); closeLB(); afterMutation(-1); }
 };
 
 /* ---------------- 对话框 ---------------- */
@@ -354,15 +355,28 @@ function selMB(names){
   },0);
 }
 
+/* 删除/恢复后的统一收尾。
+   lbAt >= 0 表示操作来自灯箱：重绘后停在原位置继续看下一张，
+   而不是把灯箱关掉退回列表——挑片时连续删更顺手。 */
+function afterMutation(lbAt){
+  // 当前分组可能被删空，退回「全部」，否则会卡在一个不存在的分组上
+  if (view !== 'all' && view !== '__del' && !S.groups.some(g => g.k === view)) view = 'all';
+  if (view === '__del' && !S.deleted.length) view = 'all';
+  renderSide(); render();
+  if (lbAt >= 0){
+    if (!curList.length){ closeLB(); return; }
+    // 删掉的正好是最后一张时，停在新的最后一张上
+    openLB(Math.min(lbAt, curList.length - 1), false);
+  }
+}
+
 async function doRestore(names){
   if (!names.length) return;
+  const wasLB = $('#lb').classList.contains('on');
+  const at = lbIdx;
   const r = await api('/api/restore', {names});
   toast(r.msg, !r.ok);
-  if (r.state){
-    S = r.state; sel.clear(); closeLB();
-    if (view === '__del' && !S.deleted.length) view = 'all';
-    renderSide(); render();
-  }
+  if (r.state){ S = r.state; sel.clear(); afterMutation(wasLB ? at : -1); }
 }
 
 function confirmDelete(names){
@@ -378,10 +392,13 @@ function confirmDelete(names){
   $('#mask').classList.add('on');
   $('#dNo').onclick = closeDlg;
   $('#dYes').onclick = async () => {
-    closeDlg(); closeLB();
+    // 灯箱里删除时，删完要停在原位置继续看下一张，不能退回列表
+    const wasLB = $('#lb').classList.contains('on');
+    const at = lbIdx;
+    closeDlg();
     const r = await api('/api/delete', {names});
     toast(r.msg, !r.ok);
-    if (r.state){ S = r.state; sel.clear(); renderSide(); render(); }
+    if (r.state){ S = r.state; sel.clear(); afterMutation(wasLB ? at : -1); }
   };
 }
 
